@@ -1192,6 +1192,20 @@ class ReviewReportWriter:
 
         lines.append("")
 
+        lines.append(f"Confidence: {proposal.get('confidence','unknown')}")
+
+        lines.append("")
+
+        lines.append(f"Priority: {proposal.get('priority','medium')}")
+
+        lines.append("")
+
+        lines.append("## Proposed Additions")
+
+
+        lines.append("")
+
+        lines.append("### New Facts")
         lines.append(
             f"Confidence: "
             f"{proposal.get('confidence','unknown')}"
@@ -1202,18 +1216,24 @@ class ReviewReportWriter:
             f"{proposal.get('priority','medium')}"
         )
 
-        lines.append("")
 
         lines.append("")
 
         lines.append("")
+
+        lines.append("")
+
         lines.append("## Proposal Summary")
         lines.append("")
         
         lines.append("### Facts Proposed")
         for fact in proposal.get("new_facts", []):
+
             lines.append(f"- {fact['fact']}")
             lines.append(f"  Evidence: {fact['evidence']}")
+        lines.append("### Review Notes")
+
+        lines.append("")
         
         lines.append("")
         lines.append("### Existing Facts")
@@ -1224,6 +1244,9 @@ class ReviewReportWriter:
         lines.append("### Links Proposed")
         for link in proposal.get("new_links", []):
             lines.append(f"- [[{link}]]")
+        lines.append("## Proposed Additions")
+
+        lines.append("")
         
         lines.append("")
 ### Reviewer Notes
@@ -1362,12 +1385,7 @@ class ReviewReportWriter:
         lines.append(f"- Medium Priority: {proposal_stats['medium_priority']}")
         lines.append(f"- Low Priority: {proposal_stats['low_priority']}")
         lines.append("")
-        lines.append("### Proposal Metrics")
-        lines.append(f"- Total Proposals: {proposal_stats['high'] + proposal_stats['medium'] + proposal_stats['low']}")
-        lines.append(f"- High Confidence: {proposal_stats['high']}")
-        lines.append(f"- Medium Confidence: {proposal_stats['medium']}")
-        lines.append(f"- Low Confidence: {proposal_stats['low']}")
-        lines.append("")
+
         lines.append(
             "# CampaignArchivist Review Report"
         )
