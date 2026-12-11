@@ -1,0 +1,37 @@
+{
+  "brother veric": {
+    "canonical": "Brother Varric",
+    "confidence": "high",
+    "source": "manual"
+  },
+  "brother verick": {
+    "canonical": "Brother Varric",
+    "confidence": "high",
+    "source": "manual"
+  },
+  "glow kindle": {
+    "canonical": "Glow Kendall",
+    "confidence": "high",
+    "source": "manual"
+  },
+  "blinky": {
+    "canonical": "Blinky Kendall",
+    "confidence": "medium",
+    "source": "manual"
+  },
+  "house barram": {
+    "canonical": "House Barham",
+    "confidence": "high",
+    "source": "manual"
+  },
+  "one-eyed jackson": {
+    "canonical": "One-Eyed Jack's",
+    "confidence": "high",
+    "source": "manual"
+  },
+  "amulet of the rock": {
+    "canonical": "Rock Amulet",
+    "confidence": "high",
+    "source": "manual"
+  }
+}

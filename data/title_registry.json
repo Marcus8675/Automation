@@ -1,0 +1,17 @@
+{
+  "head magnus": {
+    "canonical": "Magnus Hagness",
+    "confidence": "high",
+    "source": "manual"
+  },
+  "priestess": {
+    "canonical": "Ira Snowmantle",
+    "confidence": "review",
+    "source": "manual"
+  },
+  "high priestess": {
+    "canonical": "Ira Snowmantle",
+    "confidence": "review",
+    "source": "manual"
+  }
+}

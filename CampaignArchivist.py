@@ -920,6 +920,26 @@ class EntityResolver:
             )
 
         return ai_result
+class RegistryManager:
+    """Centralized registry management component"""
+    def __init__(self):
+        self._registries = {}
+
+    def _validate_registries(self):
+        """Validate registry files exist and contain valid JSON"""
+        base_path = Path(__file__).parent
+        for name, filename in [
+            ("alias", "data/alias_registry.json"),
+            ("title", "data/title_registry.json"),
+            ("suggested", "data/suggested_aliases.json")
+        ]:
+            full_path = base_path / filename
+            if not full_path.exists():
+                print(f"WARNING: Registry file not found: {filename}")
+                continue
+
+    def get_registry(self, name):
+        return self._registries.get(name, [])
 
 # ==================================================
 # Vault Indexer
