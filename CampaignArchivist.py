@@ -939,7 +939,9 @@ class RegistryManager:
                 continue
 
     def get_registry(self, name):
-        return self._registries.get(name, [])
+        return self._registries.get(name, {})
+
+registry_manager = RegistryManager()
 
 # ==================================================
 # Vault Indexer
