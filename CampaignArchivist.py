@@ -877,6 +877,11 @@ class EntityResolver:
         facts=None,
         canonical_entities=None
     ):
+        # Alias registry lookup
+        alias_registry = registry_manager.get_registry("alias") or {}
+        canonical_info = alias_registry.get(entity.lower())
+        if canonical_info and "canonical" in canonical_info:
+            entity = canonical_info["canonical"]
 
         facts = facts or []
         canonical_entities = canonical_entities or []
