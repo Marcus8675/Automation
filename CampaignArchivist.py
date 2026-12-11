@@ -877,9 +877,21 @@ class EntityResolver:
         facts=None,
         canonical_entities=None
     ):
+        
         # Alias registry lookup
         alias_registry = registry_manager.get_registry("alias") or {}
-        canonical_info = alias_registry.get(entity.lower())
+
+        # TEMP DIAGNOSTIC LOGGING
+        print("\n=== ALIAS RESOLUTION DEBUG ===")
+        print("Incoming Entity:", entity)
+        print("Alias Registry Size:", len(alias_registry))
+        print("Registry Lookup:", alias_registry.get(entity.lower()))
+        print("=== END DEBUG ===\n")
+
+        entity_lower = entity.strip().lower()
+        
+        canonical_info = alias_registry.get(entity_lower)
+        
         if canonical_info and "canonical" in canonical_info:
             entity = canonical_info["canonical"]
 
