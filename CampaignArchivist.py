@@ -656,6 +656,8 @@ class AnalysisExtractor:
 
         current_entity_type = None
 
+        alias_registry = registry_manager.get_registry("alias") or {}
+
         for line in text.splitlines():
 
             line = line.strip()
@@ -706,14 +708,16 @@ class AnalysisExtractor:
                 and line.startswith("- ")
             ):
 
-                entity = clean_entity_name(
-                    line[2:].strip()
+                entity = line[2:].strip()
+
+                canonical_info = alias_registry.get(
+                    entity.lower()
                 )
 
-                print(
-                    f"Adding canonical "
-                    f"{current_entity_type}: {entity}"
-                )
+                if canonical_info and "canonical" in canonical_info:
+                    entity = canonical_info["canonical"]
+
+                entity = clean_entity_name(entity)
 
                 canonical_entities[
                     current_entity_type
@@ -727,14 +731,16 @@ class AnalysisExtractor:
                 and line.startswith("- ")
             ):
 
-                entity = clean_entity_name(
-                    line[2:].strip()
+                entity = line[2:].strip()
+
+                canonical_info = alias_registry.get(
+                    entity.lower()
                 )
 
-                print(
-                    f"Adding review "
-                    f"{current_entity_type}: {entity}"
-                )
+                if canonical_info and "canonical" in canonical_info:
+                    entity = canonical_info["canonical"]
+
+                entity = clean_entity_name(entity)
 
                 review_entities[
                     current_entity_type
