@@ -535,10 +535,6 @@ class RegistryManager:
             try:
                 with open(full_path, "r", encoding="utf-8") as f:
                     self._registries[name] = json.load(f)
-                print(
-                    f"Loaded registry: {name} "
-                    f"({len(self._registries[name])} entries)"
-                )
 
             except Exception as e:
                 print(
@@ -612,13 +608,13 @@ class AIEntityResolver:
             canonical_entities="\n".join(canonical_entities)
         )
 
-        print("\nAI RESOLVER PROMPT\n")
-        print(prompt[:2000])
-        print("\nEND AI RESOLVER PROMPT\n")
+        # print("\nAI RESOLVER PROMPT\n")
+        # print(prompt[:2000])
+        # print("\nEND AI RESOLVER PROMPT\n")
 
         return self.model_client.generate_json(
-    prompt
-)
+            prompt
+        )
 
 # ==================================================
 # Transcript Discovery
@@ -876,14 +872,6 @@ class AnalysisExtractor:
         )
 
         timeline_updates = sections["Events"]
-
-        print(
-            f"Update Candidates: {len(update_notes)}"
-        )
-
-        print(
-            f"Timeline Events: {len(timeline_updates)}"
-        )
 
         for entity_type, entity_list in canonical_entities.items():
 
