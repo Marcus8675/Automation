@@ -1,5 +1,41 @@
 CampaignArchivist Repository Rules
 
+Repository structure is authoritative.
+
+When modularized packages exist:
+
+1. Discover package structure first.
+2. Resolve file paths relative to package roots.
+3. Do not assume modules exist in the project root.
+
+Example:
+
+CampaignArchivist/
+├── models.py
+├── utils.py
+├── prompts.py
+├── registries.py
+├── lmstudio.py
+├── vault.py
+├── resolvers.py
+├── extraction.py
+├── reporting.py
+└── campaign_archivist.py
+
+References to:
+
+resolvers.py
+
+must be resolved as:
+
+CampaignArchivist/resolvers.py
+
+and not:
+
+./resolvers.py
+
+Discovery is incomplete until module path has been verified.
+
 Repository Layout
 
 - CampaignArchivist.py is the production script.

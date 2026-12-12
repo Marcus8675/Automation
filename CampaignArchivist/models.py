@@ -1,5 +1,6 @@
 from dataclasses import dataclass
 from pathlib import Path
+from enum import Enum
 
 
 @dataclass
@@ -17,3 +18,16 @@ class UpdatePlan:
     entity_facts: dict
     canonical_entities: dict
     review_entities: dict
+    classifications: dict
+
+class EntityClassification(str, Enum):
+    NPC = "NPC"
+    LOCATION = "Location"
+    ORGANIZATION = "Organization"
+    DEITY = "Deity"
+    ITEM = "Item"
+    EVIDENCE_ARTIFACT = "EvidenceArtifact"
+    SUB_LOCATION = "SubLocation"
+    TITLE = "Title"
+    CONCEPT = "Concept"
+    UNKNOWN = "Unknown"    

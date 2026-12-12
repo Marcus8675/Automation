@@ -28,6 +28,7 @@ class AnalysisExtractor:
         }
 
         entity_facts = {}
+        classifications = {}
         canonical_entities = {
             "NPCs": [],
             "Locations": [],
@@ -108,6 +109,8 @@ class AnalysisExtractor:
                 canonical_entities[
                     current_entity_type
                 ].append(entity)
+
+                classifications[entity] = current_entity_type
 
                 continue
 
@@ -227,5 +230,6 @@ class AnalysisExtractor:
             timeline_updates=timeline_updates,
             entity_facts=entity_facts,
             canonical_entities=canonical_entities,
-            review_entities=review_entities
+            review_entities=review_entities,
+            classifications=classifications
         )
