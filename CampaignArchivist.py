@@ -20,7 +20,6 @@ from pathlib import Path
 from dataclasses import dataclass
 from difflib import SequenceMatcher
 import json
-from pydoc import text
 import re
 import requests
 import traceback
@@ -490,9 +489,71 @@ def sanitize_filename(
     ).strip()
 
 # ==================================================
-# Entity Resolver
+# Normalize Entity Name
 # ==================================================
 
+def normalize_entity_name(
+    entity,
+    alias_registry
+):
+    entity_lower = entity.strip().lower()
+
+    canonical_info = alias_registry.get(
+        entity_lower
+    )
+
+    if canonical_info and "canonical" in canonical_info:
+        entity = canonical_info["canonical"]
+
+    return clean_entity_name(entity)
+
+# ==================================================
+# Registry Manager
+# ================================================== 
+class RegistryManager:
+    """Centralized registry management component"""
+    def __init__(self):
+        self._registries = {}
+        self._validate_registries()
+
+    def _validate_registries(self):
+        """Validate registry files exist and contain valid JSON"""
+        base_path = Path(__file__).parent
+        for name, filename in [
+            ("alias", "data/alias_registry.json"),
+            ("title", "data/title_registry.json"),
+            ("suggested", "data/suggested_aliases.json")
+        ]:
+            full_path = base_path / filename
+            if not full_path.exists():
+                print(
+                    f"WARNING: Registry file not found: {filename}"
+                )
+                self._registries[name] = {}
+                continue
+
+            try:
+                with open(full_path, "r", encoding="utf-8") as f:
+                    self._registries[name] = json.load(f)
+                print(
+                    f"Loaded registry: {name} "
+                    f"({len(self._registries[name])} entries)"
+                )
+
+            except Exception as e:
+                print(
+                    f"WARNING: Failed loading {filename}: {e}"
+                )
+                self._registries[name] = {}
+
+    def get_registry(self, name):
+        return self._registries.get(name, {})
+
+registry_manager = RegistryManager()
+
+# ==================================================
+# Entity Resolver
+# ==================================================
 class CanonicalEntityResolver:
 
     def __init__(self, vault_index):
@@ -580,7 +641,11 @@ def clean_entity_name(name):
         name
     )
 
-    return name.strip()
+    return (
+        name
+        .replace("*", "")
+        .strip()
+    )
 
 def get_candidate_notes(
     entity,
@@ -679,27 +744,22 @@ class AnalysisExtractor:
 
             if normalized_line.endswith("NPCs"):
                 current_entity_type = "NPCs"
-                print(f"NPC HEADER FOUND: {normalized_line}")
                 continue
 
             if normalized_line.endswith("Locations"):
                 current_entity_type = "Locations"
-                print(f"LOCATION HEADER FOUND: {normalized_line}")
                 continue
 
             if normalized_line.endswith("Organizations"):
                 current_entity_type = "Organizations"
-                print(f"ORG HEADER FOUND: {normalized_line}")
                 continue
 
             if normalized_line.endswith("Deities"):
                 current_entity_type = "Deities"
-                print(f"DEITY HEADER FOUND: {normalized_line}")
                 continue
 
             if normalized_line.endswith("Items"):
                 current_entity_type = "Items"
-                print(f"ITEM HEADER FOUND: {normalized_line}")
                 continue
 
             if (
@@ -708,16 +768,10 @@ class AnalysisExtractor:
                 and line.startswith("- ")
             ):
 
-                entity = line[2:].strip()
-
-                canonical_info = alias_registry.get(
-                    entity.lower()
+                entity = normalize_entity_name(
+                    line[2:].strip(),
+                    alias_registry
                 )
-
-                if canonical_info and "canonical" in canonical_info:
-                    entity = canonical_info["canonical"]
-
-                entity = clean_entity_name(entity)
 
                 canonical_entities[
                     current_entity_type
@@ -731,16 +785,10 @@ class AnalysisExtractor:
                 and line.startswith("- ")
             ):
 
-                entity = line[2:].strip()
-
-                canonical_info = alias_registry.get(
-                    entity.lower()
+                entity = normalize_entity_name(
+                    line[2:].strip(),
+                    alias_registry
                 )
-
-                if canonical_info and "canonical" in canonical_info:
-                    entity = canonical_info["canonical"]
-
-                entity = clean_entity_name(entity)
 
                 review_entities[
                     current_entity_type
@@ -781,7 +829,10 @@ class AnalysisExtractor:
 
                 if line.startswith("### "):
 
-                    current_entity = line[4:].strip()
+                    current_entity = normalize_entity_name(
+                        line[4:].strip(),
+                        alias_registry
+                    )
 
                     entity_facts[current_entity] = []
 
@@ -855,10 +906,10 @@ class AnalysisExtractor:
             review_entities=review_entities
         )
 
+
 # ==================================================
 # Entity Resolver
 # ================================================== 
-
 class EntityResolver:
 
     def __init__(self, vault_index):
@@ -886,20 +937,11 @@ class EntityResolver:
         
         # Alias registry lookup
         alias_registry = registry_manager.get_registry("alias") or {}
-
-        # TEMP DIAGNOSTIC LOGGING
-        print("\n=== ALIAS RESOLUTION DEBUG ===")
-        print("Incoming Entity:", entity)
-        print("Alias Registry Size:", len(alias_registry))
-        print("Registry Lookup:", alias_registry.get(entity.lower()))
-        print("=== END DEBUG ===\n")
-
-        entity_lower = entity.strip().lower()
         
-        canonical_info = alias_registry.get(entity_lower)
-        
-        if canonical_info and "canonical" in canonical_info:
-            entity = canonical_info["canonical"]
+        entity = normalize_entity_name(
+            entity,
+            alias_registry
+        )
 
         facts = facts or []
         canonical_entities = canonical_entities or []
@@ -943,28 +985,6 @@ class EntityResolver:
             )
 
         return ai_result
-class RegistryManager:
-    """Centralized registry management component"""
-    def __init__(self):
-        self._registries = {}
-
-    def _validate_registries(self):
-        """Validate registry files exist and contain valid JSON"""
-        base_path = Path(__file__).parent
-        for name, filename in [
-            ("alias", "data/alias_registry.json"),
-            ("title", "data/title_registry.json"),
-            ("suggested", "data/suggested_aliases.json")
-        ]:
-            full_path = base_path / filename
-            if not full_path.exists():
-                print(f"WARNING: Registry file not found: {filename}")
-                continue
-
-    def get_registry(self, name):
-        return self._registries.get(name, {})
-
-registry_manager = RegistryManager()
 
 # ==================================================
 # Vault Indexer
@@ -1294,7 +1314,6 @@ class ReviewReportWriter:
         lines.append("")
         
         lines.append("")
-### Reviewer Notes
         lines.append("### Review Notes")
         for note in proposal.get("review_notes", []):
             lines.append(f"- {note}")
@@ -1346,7 +1365,7 @@ class ReviewReportWriter:
             )
 
         lines.append("")
-### Reviewer Notes
+
         lines.append(
             "### Review Notes"
         )
