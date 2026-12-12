@@ -57,6 +57,10 @@ from CampaignArchivist.vault import (
     ContextLoader
 )
 
+from CampaignArchivist.resolvers import (
+    EntityResolver,
+)
+
 # ==================================================
 # Configuration
 # ==================================================
@@ -73,74 +77,7 @@ MODEL_NAME = "qwen/qwen3-30b-a3b"
 
 LM_STUDIO_API = "http://localhost:1234/v1/chat/completions"
 
-# ==================================================
-# Entity Resolver
-# ==================================================
-class CanonicalEntityResolver:
 
-    def __init__(self, vault_index):
-
-        self.vault_index = vault_index
-
-    def match(self, entity):
-
-        entity_lower = entity.lower()
-
-        best_match = None
-        best_score = 0.0
-
-        for existing in self.vault_index:
-
-            score = SequenceMatcher(
-                None,
-                entity_lower,
-                existing.lower()
-            ).ratio()
-
-            if score > best_score:
-
-                best_score = score
-                best_match = existing
-
-        if best_score >= 0.90:
-
-            return {
-                "match": best_match,
-                "score": best_score
-            }
-
-        return None
-
-class AIEntityResolver:
-
-    def __init__(self, model_client):
-
-        self.model_client = model_client
-
-    def resolve(
-        self,
-        entity,
-        entity_type,
-        facts,
-        candidate_notes,
-        canonical_entities
-    ):
-
-        prompt = ENTITY_RESOLUTION_PROMPT.format(
-            entity=entity,
-            entity_type=entity_type,
-            facts="\n".join(facts),
-            existing_notes="\n".join(candidate_notes),
-            canonical_entities="\n".join(canonical_entities)
-        )
-
-        # print("\nAI RESOLVER PROMPT\n")
-        # print(prompt[:2000])
-        # print("\nEND AI RESOLVER PROMPT\n")
-
-        return self.model_client.generate_json(
-            prompt
-        )
 
 # ==================================================
 # Transcript Discovery
@@ -148,37 +85,6 @@ class AIEntityResolver:
 
 def find_transcripts(inbox_folder: Path):
     return list(inbox_folder.glob("*.txt"))
-
-def get_candidate_notes(
-    entity,
-    vault_index,
-    limit=20
-):
-
-    matches = []
-
-    for note in vault_index:
-
-        score = SequenceMatcher(
-            None,
-            entity.lower(),
-            note.lower()
-        ).ratio()
-
-        matches.append(
-            (score, note)
-        )
-
-    matches.sort(
-        key=lambda x: x[0],
-        reverse=True
-    )
-
-    return [
-        note
-        for score, note
-        in matches[:limit]
-    ]
 
 # ==================================================
 # Analysis Extractor
@@ -399,89 +305,6 @@ class AnalysisExtractor:
             canonical_entities=canonical_entities,
             review_entities=review_entities
         )
-
-
-# ==================================================
-# Entity Resolver
-# ================================================== 
-class EntityResolver:
-
-    def __init__(self, vault_index):
-
-        self.vault_index = vault_index
-
-        self.name_resolver = (
-            CanonicalEntityResolver(
-                vault_index
-            )
-        )
-
-        self.ai_resolver = (
-            AIEntityResolver(
-                LMStudioClient(
-                    MODEL_NAME,
-                    LM_STUDIO_API
-                )
-            )
-        )
-
-    def resolve(
-        self,
-        entity,
-        facts=None,
-        canonical_entities=None
-    ):
-        
-        # Alias registry lookup
-        alias_registry = registry_manager.get_registry("alias") or {}
-        
-        entity = normalize_entity_name(
-            entity,
-            alias_registry
-        )
-
-        facts = facts or []
-        canonical_entities = canonical_entities or []
-
-        for key, value in self.vault_index.items():
-
-            if key.lower() == entity.lower():
-
-                return {
-                    "action": "UPDATE",
-                    "entity": entity,
-                    "path": value
-                }
-
-        candidate_notes = get_candidate_notes(
-            entity,
-            self.vault_index
-        )
-
-        ai_result = (
-            self.ai_resolver.resolve(
-                entity,
-                "Unknown",
-                facts,
-                candidate_notes,
-                canonical_entities
-            )
-        )
-
-        print(
-            f"AI Decision: {ai_result}"
-        )
-
-        if ai_result.get("action") == "UPDATE":
-
-            ai_result["action"] = "REVIEW"
-
-            ai_result["reason"] = (
-                "AI suggested UPDATE. "
-                "Only exact vault matches may UPDATE."
-            )
-
-        return ai_result
 
 # ==================================================
 # Review Writer
@@ -1352,7 +1175,9 @@ class CampaignArchivist:
         )
 
         resolver = EntityResolver(
-            note_index
+            note_index,
+            MODEL_NAME,
+            LM_STUDIO_API
         )
 
         review_writer = ReviewWriter(
