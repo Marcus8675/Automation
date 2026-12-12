@@ -10,6 +10,10 @@ from CampaignArchivist.registries import (
     registry_manager,
 )
 
+from CampaignArchivist.classification import (
+    classify_entity,
+)
+
 # ==================================================
 # Analysis Extractor
 # ==================================================
@@ -110,7 +114,10 @@ class AnalysisExtractor:
                     current_entity_type
                 ].append(entity)
 
-                classifications[entity] = current_entity_type
+                classifications[entity] = classify_entity(
+                    entity,
+                    current_entity_type
+                )
 
                 continue
 

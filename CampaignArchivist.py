@@ -262,6 +262,16 @@ class CampaignArchivist:
                 update_plan = extractor.extract(
                     analysis_text
                 )
+                print("\n=== CLASSIFICATIONS ===")
+
+                for entity, classification in sorted(
+                    update_plan.classifications.items()
+                ):
+                    print(
+                        f"{entity}: {classification}"
+                    )
+
+                print("=======================\n")
 
             except Exception as e:
 
