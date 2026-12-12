@@ -48,6 +48,10 @@ from CampaignArchivist.registries import (
     registry_manager,
 )
 
+from CampaignArchivist.lmstudio import (
+    LMStudioClient,
+)
+
 # ==================================================
 # Configuration
 # ==================================================
@@ -409,7 +413,10 @@ class EntityResolver:
 
         self.ai_resolver = (
             AIEntityResolver(
-                LMStudioClient()
+                LMStudioClient(
+                    MODEL_NAME,
+                    LM_STUDIO_API
+                )
             )
         )
 
@@ -526,85 +533,6 @@ class ContextLoader:
             encoding="utf-8"
         )
 
-
-# ==================================================
-# LM Studio Client
-# ==================================================
-
-class LMStudioClient:
-
-    def generate(self, prompt):
-    
-        response = requests.post(
-            "http://127.0.0.1:1234/v1/chat/completions",
-            json={
-                "model": MODEL_NAME,
-                "messages": [
-                    {
-                        "role": "user",
-                        "content": prompt
-                    }
-                ],
-                "temperature": 0.1,
-                "max_tokens": 8000
-            },
-            timeout=300
-        )
-
-        if response.status_code != 200:
-            print("\n================================")
-            print("LM STUDIO ERROR")
-            print("================================")
-            print("Status:", response.status_code)
-            print(response.text)
-
-            raise Exception(
-                f"LM Studio returned {response.status_code}"
-            )
-
-        data = response.json()
-
-        return (
-            data["choices"][0]
-            ["message"]
-            ["content"]
-        )
-
-    def generate_json(self, prompt):
-
-        response = self.generate(prompt)
-
-        try:
-            json_start = response.find("{")
-            json_end = response.rfind("}")
-
-            if json_start == -1 or json_end == -1:
-                raise ValueError(
-                    "No JSON found in model response"
-                )
-
-            json_text = response[
-                json_start:json_end + 1
-            ]
-
-            return json.loads(json_text)
-
-        except Exception as e:
-
-            print(
-                "Failed to parse AI resolver JSON:"
-            )
-
-            print(response)
-
-            return {
-                "action": "REVIEW",
-                "target": "",
-                "confidence": "low",
-                "reason": str(e)
-            }
-
-
 # ==================================================
 # Review Writer
 # ==================================================
@@ -642,7 +570,10 @@ class NoteUpdater:
 
     def __init__(self):
 
-        self.client = LMStudioClient()
+        self.client = LMStudioClient(
+            MODEL_NAME,
+            LM_STUDIO_API
+        )
 
     def generate_update(
         self,
