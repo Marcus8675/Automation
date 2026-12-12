@@ -71,6 +71,7 @@ from CampaignArchivist.reporting import (
     DraftWriter,
 )
 
+
 # ==================================================
 # Configuration
 # ==================================================
@@ -215,7 +216,6 @@ class CampaignArchivist:
         if not analysis_files:
             return
 
-
         indexer = VaultIndexer(
             campaign_root
         )
@@ -309,7 +309,6 @@ class CampaignArchivist:
             relationship_details = []
             resolver_decisions = []
             update_proposals = []
-
             updated_notes = []
 
             update_count = 0
@@ -716,7 +715,6 @@ class CampaignArchivist:
                 target.unlink()
 
             analysis_file.rename(target)
-
 
 
 # ==================================================
