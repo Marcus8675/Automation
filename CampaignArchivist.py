@@ -24,6 +24,11 @@ import re
 import requests
 import traceback
 
+from CampaignArchivist.models import (
+    SessionContext,
+    UpdatePlan
+)
+
 
 # ==================================================
 # Configuration
@@ -372,27 +377,6 @@ Exclude:
 
 When uncertain, exclude the fact.
 """
-
-# ==================================================
-# Data Models
-# ==================================================
-
-@dataclass
-class SessionContext:
-    campaign_name: str
-    transcript_file: Path
-    session_date: str
-
-
-@dataclass
-class UpdatePlan:
-    update_notes: list[str]
-    create_notes: list[str]
-    timeline_updates: list[str]
-    entity_facts: dict
-    canonical_entities: dict
-    review_entities: dict
-
 
 # ==================================================
 # Date Parser
