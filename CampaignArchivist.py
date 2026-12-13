@@ -385,13 +385,6 @@ class CampaignArchivist:
 
                 canonical_entities = update_plan.update_notes
 
-                print(
-                    note_name,
-                    update_plan.classifications.get(
-                        note_name
-                    )
-                )
-
                 resolution = resolver.resolve(
                     note_name,
                     facts,

@@ -164,17 +164,26 @@ class EntityResolver:
         facts = facts or []
         canonical_entities = canonical_entities or []
 
-        if classification in [
-            "EVIDENCE_ARTIFACT",
-            "SUB_LOCATION",
-        ]:
+        from CampaignArchivist.models import (
+            EntityClassification,
+        )
+
+        classification_review_types = {
+            EntityClassification.SUB_LOCATION,
+            EntityClassification.EVIDENCE_ARTIFACT,
+        }
+
+        if (
+            classification is not None
+            and classification in classification_review_types
+        ):
             return {
                 "action": "REVIEW",
                 "entity": entity,
                 "target": "",
                 "confidence": "high",
                 "reason": (
-                    f"{classification} "
+                    f"{classification.value} "
                     "requires review before CREATE."
                 )
             }
