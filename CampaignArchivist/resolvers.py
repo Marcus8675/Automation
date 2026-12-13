@@ -16,6 +16,10 @@ from CampaignArchivist.lmstudio import (
     LMStudioClient,
 )
 
+from CampaignArchivist.policy import (
+    get_classification_policy,
+)
+
 # ==================================================
 # Entity Resolver
 # ==================================================
@@ -168,22 +172,24 @@ class EntityResolver:
             EntityClassification,
         )
 
-        classification_review_types = {
-            EntityClassification.SUB_LOCATION,
-            EntityClassification.EVIDENCE_ARTIFACT,
-        }
+        policy = get_classification_policy(
+            classification
+        )
 
-        if (
-            classification is not None
-            and classification in classification_review_types
-        ):
+        classification_name = "UNKNOWN"
+
+        if classification is not None:
+            classification_name = classification.value
+
+        if policy == "REVIEW":
+
             return {
                 "action": "REVIEW",
                 "entity": entity,
                 "target": "",
                 "confidence": "high",
                 "reason": (
-                    f"{classification.value} "
+                    f"{classification_name} "
                     "requires review before CREATE."
                 )
             }
