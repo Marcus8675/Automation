@@ -149,7 +149,8 @@ class EntityResolver:
         self,
         entity,
         facts=None,
-        canonical_entities=None
+        canonical_entities=None,
+        classification=None
     ):
         
         # Alias registry lookup
@@ -162,6 +163,21 @@ class EntityResolver:
 
         facts = facts or []
         canonical_entities = canonical_entities or []
+
+        if classification in [
+            "EVIDENCE_ARTIFACT",
+            "SUB_LOCATION",
+        ]:
+            return {
+                "action": "REVIEW",
+                "entity": entity,
+                "target": "",
+                "confidence": "high",
+                "reason": (
+                    f"{classification} "
+                    "requires review before CREATE."
+                )
+            }
 
         for key, value in self.vault_index.items():
 

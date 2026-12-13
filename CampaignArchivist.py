@@ -255,8 +255,8 @@ class CampaignArchivist:
                 encoding="utf-8"
             )
 
-            print("\nFIRST 1000 CHARACTERS:")
-            print(analysis_text[:1000])
+            # print("\nFIRST 1000 CHARACTERS:")
+            # print(analysis_text[:1000])
 
             try:
                 update_plan = extractor.extract(
@@ -385,10 +385,20 @@ class CampaignArchivist:
 
                 canonical_entities = update_plan.update_notes
 
+                print(
+                    note_name,
+                    update_plan.classifications.get(
+                        note_name
+                    )
+                )
+
                 resolution = resolver.resolve(
                     note_name,
                     facts,
-                    canonical_entities
+                    canonical_entities,
+                    update_plan.classifications.get(
+                       note_name
+                    )
                 )
 
                 print(

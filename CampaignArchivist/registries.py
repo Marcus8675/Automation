@@ -17,7 +17,8 @@ class RegistryManager:
         for name, filename in [
             ("alias", "data/alias_registry.json"),
             ("title", "data/title_registry.json"),
-            ("suggested", "data/suggested_aliases.json")
+            ("suggested", "data/suggested_aliases.json"),
+            ("classification", "data/classification_registry.json")
         ]:
             full_path = base_path / filename
 
