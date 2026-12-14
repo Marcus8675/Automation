@@ -262,26 +262,27 @@ class CampaignArchivist:
                 update_plan = extractor.extract(
                     analysis_text
                 )
-                print("\n=== CLASSIFICATIONS ===")
 
-                for entity, classification in sorted(
-                    update_plan.classifications.items()
-                ):
-                    print(
-                        f"{entity}: {classification}"
-                    )
+                # print("\n=== CLASSIFICATIONS ===")
 
-                for entity, metadata in (
-                    update_plan.classifications.items()
-                ):
-                    print(
-                        entity,
-                        metadata.classification,
-                        metadata.confidence,
-                        metadata.evidence_sources
-                    )
+                # for entity, classification in sorted(
+                #     update_plan.classifications.items()
+                # ):
+                #     print(
+                #         f"{entity}: {classification}"
+                #     )
 
-                print("=======================\n")
+                # for entity, metadata in (
+                #     update_plan.classifications.items()
+                # ):
+                #     print(
+                #         entity,
+                #         metadata.classification,
+                #         metadata.confidence,
+                #         metadata.evidence_sources
+                #     )
+
+                # print("=======================\n")
 
             except Exception as e:
 

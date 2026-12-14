@@ -20,6 +20,10 @@ from CampaignArchivist.policy import (
     get_classification_policy,
 )
 
+from CampaignArchivist.confidence import (
+    get_minimum_create_confidence,
+)
+
 # ==================================================
 # Entity Resolver
 # ==================================================
@@ -175,6 +179,29 @@ class EntityResolver:
         policy = get_classification_policy(
             classification
         )
+
+        minimum_confidence = (
+            get_minimum_create_confidence()
+        )
+
+        if (
+            classification is not None
+            and classification.confidence
+                < minimum_confidence
+        ):
+
+            return {
+                "action": "REVIEW",
+                "entity": entity,
+                "target": "",
+                "confidence": "high",
+                "reason": (
+                    f"Confidence "
+                    f"{classification.confidence:.2f} "
+                    f"is below minimum "
+                    f"{minimum_confidence:.2f}"
+                )
+            }
 
         classification_name = "UNKNOWN"
         classification_type = "UNKNOWN"
