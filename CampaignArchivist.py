@@ -271,6 +271,16 @@ class CampaignArchivist:
                         f"{entity}: {classification}"
                     )
 
+                for entity, metadata in (
+                    update_plan.classifications.items()
+                ):
+                    print(
+                        entity,
+                        metadata.classification,
+                        metadata.confidence,
+                        metadata.source
+                    )
+
                 print("=======================\n")
 
             except Exception as e:

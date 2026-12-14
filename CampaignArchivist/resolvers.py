@@ -177,9 +177,11 @@ class EntityResolver:
         )
 
         classification_name = "UNKNOWN"
+        classification_type = "UNKNOWN"
 
         if classification is not None:
-            classification_name = classification.value
+            classification_type = classification.classification
+            classification_name = classification_type.value           
 
         if policy == "REVIEW":
 

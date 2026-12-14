@@ -18,7 +18,7 @@ class UpdatePlan:
     entity_facts: dict
     canonical_entities: dict
     review_entities: dict
-    classifications: dict
+    classifications: dict[str, ClassificationMetadata]
 
 class EntityClassification(str, Enum):
     NPC = "NPC"
@@ -31,3 +31,12 @@ class EntityClassification(str, Enum):
     TITLE = "Title"
     CONCEPT = "Concept"
     UNKNOWN = "Unknown"    
+
+@dataclass
+class ClassificationMetadata:
+
+    classification: EntityClassification
+
+    confidence: float
+
+    source: str

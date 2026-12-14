@@ -17,6 +17,6 @@ def get_classification_policy(
         return "REVIEW"
 
     return policy_registry.get(
-        classification.name,
+        classification.classification.name,
         "REVIEW"
     )

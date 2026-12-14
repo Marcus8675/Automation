@@ -1,5 +1,6 @@
 from CampaignArchivist.models import (
     EntityClassification,
+    ClassificationMetadata,
 )
 
 from CampaignArchivist.registries import (
@@ -10,7 +11,7 @@ from CampaignArchivist.registries import (
 def classify_entity(
     entity: str,
     source_type: str
-) -> EntityClassification:
+) -> ClassificationMetadata:
 
     classification_registry = (
         registry_manager.get_registry(
@@ -25,23 +26,53 @@ def classify_entity(
     )
 
     if explicit:
-        return EntityClassification[explicit]
+        return ClassificationMetadata(
+            classification=
+                EntityClassification[explicit],
+            confidence=0.95,
+            source="classification_registry"
+        )
 
     source_type = source_type.lower()
 
     if source_type == "npcs":
-        return EntityClassification.NPC
+        return ClassificationMetadata(
+                classification=EntityClassification.NPC,
+                confidence=0.70,
+                source="source_type"
+            )
 
     if source_type == "locations":
+        return ClassificationMetadata(
+                classification=EntityClassification.LOCATION,
+                confidence=0.70,
+                source="source_type"
+            )
         return EntityClassification.LOCATION
 
     if source_type == "organizations":
-        return EntityClassification.ORGANIZATION
+        return ClassificationMetadata(
+                classification=EntityClassification.ORGANIZATION,
+                confidence=0.70,
+                source="source_type"
+            )
 
     if source_type == "deities":
-        return EntityClassification.DEITY
+        return ClassificationMetadata(
+                classification=EntityClassification.DEITY,
+                confidence=0.70,
+                source="source_type"
+            )
 
     if source_type == "items":
-        return EntityClassification.ITEM
+        return ClassificationMetadata(
+                classification=EntityClassification.ITEM,
+                confidence=0.70,
+                source="source_type"
+            )
 
-    return EntityClassification.UNKNOWN
+    return ClassificationMetadata(
+            classification=EntityClassification.UNKNOWN,
+            confidence=0.30,
+            source="fallback"
+        )
