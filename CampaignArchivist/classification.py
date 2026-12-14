@@ -30,7 +30,10 @@ def classify_entity(
             classification=
                 EntityClassification[explicit],
             confidence=0.95,
-            source="classification_registry"
+            source="classification_registry",
+            evidence_sources=[
+                "classification_registry"
+            ]
         )
 
     source_type = source_type.lower()
@@ -39,14 +42,20 @@ def classify_entity(
         return ClassificationMetadata(
                 classification=EntityClassification.NPC,
                 confidence=0.70,
-                source="source_type"
+                source="source_type",
+                evidence_sources=[
+                    "source_type"
+                ]
             )
 
     if source_type == "locations":
         return ClassificationMetadata(
                 classification=EntityClassification.LOCATION,
                 confidence=0.70,
-                source="source_type"
+                source="source_type",
+                evidence_sources=[
+                    "source_type"
+                ]
             )
         return EntityClassification.LOCATION
 
@@ -54,25 +63,37 @@ def classify_entity(
         return ClassificationMetadata(
                 classification=EntityClassification.ORGANIZATION,
                 confidence=0.70,
-                source="source_type"
+                source="source_type",
+                evidence_sources=[
+                    "source_type"
+                ]
             )
 
     if source_type == "deities":
         return ClassificationMetadata(
                 classification=EntityClassification.DEITY,
                 confidence=0.70,
-                source="source_type"
+                source="source_type",
+                evidence_sources=[
+                    "source_type"
+                ]
             )
 
     if source_type == "items":
         return ClassificationMetadata(
                 classification=EntityClassification.ITEM,
                 confidence=0.70,
-                source="source_type"
+                source="source_type",
+                evidence_sources=[
+                    "source_type"
+                ]
             )
 
     return ClassificationMetadata(
             classification=EntityClassification.UNKNOWN,
             confidence=0.30,
-            source="fallback"
+            source="fallback",
+            evidence_sources=[
+                "fallback"
+            ]
         )

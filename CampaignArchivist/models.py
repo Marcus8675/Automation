@@ -40,3 +40,5 @@ class ClassificationMetadata:
     confidence: float
 
     source: str
+
+    evidence_sources: list[str]

@@ -278,7 +278,7 @@ class CampaignArchivist:
                         entity,
                         metadata.classification,
                         metadata.confidence,
-                        metadata.source
+                        metadata.evidence_sources
                     )
 
                 print("=======================\n")
