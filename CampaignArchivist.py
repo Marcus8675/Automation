@@ -263,26 +263,37 @@ class CampaignArchivist:
                     analysis_text
                 )
 
-                # print("\n=== CLASSIFICATIONS ===")
+                review_registry = (
+                    registry_manager.get_registry(
+                        "classification_review_registry"
+                    ) or {}
+                )
 
-                # for entity, classification in sorted(
-                #     update_plan.classifications.items()
-                # ):
-                #     print(
-                #         f"{entity}: {classification}"
-                #     )
+                campaign_reviews = review_registry.get(
+                    campaign_root.name,
+                    {}
+                )
 
-                # for entity, metadata in (
-                #     update_plan.classifications.items()
-                # ):
-                #     print(
-                #         entity,
-                #         metadata.classification,
-                #         metadata.confidence,
-                #         metadata.evidence_sources
-                #     )
+                for entity_name, metadata in (
+                    update_plan.classifications.items()
+                ):
+                    review_entry = campaign_reviews.get(
+                        entity_name.strip().casefold()
+                    )
 
-                # print("=======================\n")
+                    if review_entry:
+                        metadata.review_required = True
+
+                        metadata.suggested_classification = (
+                            review_entry.get("suggested", "")
+                        )
+
+                        metadata.review_reason = (
+                            review_entry.get(
+                                "reason",
+                                "Manual classification review requested."
+                            )
+                        )
 
             except Exception as e:
 

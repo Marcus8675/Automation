@@ -36,11 +36,9 @@ class EntityClassification(str, Enum):
 class ClassificationMetadata:
 
     classification: EntityClassification
-
     confidence: float
-
     source: str
-
     evidence_sources: list[str]
-
-    review_required: bool
+    review_required: bool = False
+    suggested_classification: str = ""
+    review_reason: str = ""

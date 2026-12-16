@@ -1,1 +1,8 @@
-{}
+{
+  "Derby from the North": {
+    "fifth pillar": {
+      "suggested": "LOCATION",
+      "reason": "Resolver described this entity as a location, while extraction classified it as an item."
+    }
+  }
+}

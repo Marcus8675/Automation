@@ -518,48 +518,64 @@ class ReviewReportWriter:
         lines.append("## Classification Review Candidates")
         lines.append("")
 
-        classification_review_found = False
+        classification_reviews = []
 
-        for entity, metadata in sorted(
+        for entity, metadata in (
             update_plan.classifications.items()
         ):
+            if metadata.review_required:
+                classification_reviews.append(
+                    (entity, metadata)
+                )
 
-            if not metadata.review_required:
-                continue
+        if classification_reviews:
 
-            classification_review_found = True
+            for entity, metadata in sorted(
+                classification_reviews,
+                key=lambda item: item[0].casefold()
+            ):
 
-            lines.append(f"### {entity}")
-            lines.append("")
-            lines.append(
-                f"Classification: "
-                f"{metadata.classification.value}"
-            )
-            lines.append(
-                f"Confidence: "
-                f"{metadata.confidence:.2f}"
-            )
-            lines.append(
-                f"Source: "
-                f"{metadata.source}"
-            )
-            lines.append(
-                f"Evidence Sources: "
-                f"{', '.join(metadata.evidence_sources)}"
-            )
-            lines.append("")
-            lines.append(
-                "Review Reason: "
-                "Low confidence classification "
-                "requires verification."
-            )
-            lines.append("")
+                lines.append(f"### {entity}")
+                lines.append("")
 
-        if not classification_review_found:
+                lines.append(
+                    f"Current Classification: "
+                    f"{metadata.classification.name}"
+                )
+
+                lines.append(
+                    f"Suggested Classification: "
+                    f"{metadata.suggested_classification}"
+                )
+
+                lines.append(
+                    f"Confidence: "
+                    f"{metadata.confidence:.2f}"
+                )
+
+                lines.append(
+                    f"Source: {metadata.source}"
+                )
+
+                lines.append(
+                    f"Evidence Sources: "
+                    f"{', '.join(metadata.evidence_sources)}"
+                )
+
+                lines.append("")
+
+                lines.append(
+                    f"Review Reason: "
+                    f"{metadata.review_reason}"
+                )
+
+                lines.append("")
+
+        else:
             lines.append("_None Identified_")
             lines.append("")
 
-        
+    
         lines.append("")
         lines.append(
             "## Entities Requiring Review"
