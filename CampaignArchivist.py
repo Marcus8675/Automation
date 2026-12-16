@@ -483,9 +483,21 @@ class CampaignArchivist:
                     {
                         "entity": note_name,
                         "action": resolution.get("action"),
-                        "target": resolution.get("target", ""),
-                        "confidence": resolution.get("confidence", ""),
-                        "reason": resolution.get("reason", "")
+                        "target": (
+                            note_name
+                            if resolution.get("action") == "UPDATE"
+                            else resolution.get("target", "")
+                        ),
+                        "confidence": (
+                            "exact_match"
+                            if resolution.get("action") == "UPDATE"
+                            else resolution.get("confidence", "unknown")
+                        ),
+                        "reason": (
+                            "Existing vault note matched."
+                            if resolution.get("action") == "UPDATE"
+                            else resolution.get("reason", "")
+                        )
                     }
                 )
 
