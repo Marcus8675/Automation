@@ -89,9 +89,46 @@ class AIEntityResolver:
         # print(prompt[:2000])
         # print("\nEND AI RESOLVER PROMPT\n")
 
-        return self.model_client.generate_json(
+        result = self.model_client.generate_json(
             prompt
         )
+
+        valid_classifications = {
+            "NPC",
+            "LOCATION",
+            "ORGANIZATION",
+            "DEITY",
+            "ITEM",
+            "EVIDENCE_ARTIFACT",
+            "SUB_LOCATION",
+            "TITLE",
+            "CONCEPT",
+            "UNKNOWN",
+        }
+
+        suggested = result.get(
+            "suggested_classification",
+            "UNKNOWN"
+        )
+
+        if not isinstance(suggested, str):
+            suggested = "UNKNOWN"
+
+        suggested = suggested.strip().upper()
+
+        if suggested not in valid_classifications:
+            suggested = "UNKNOWN"
+
+        result["suggested_classification"] = suggested
+
+        print(
+            "AI Classification:",
+            result.get(
+                "suggested_classification"
+            )
+        )
+
+        return result
 
 def get_candidate_notes(
     entity,

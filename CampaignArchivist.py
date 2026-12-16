@@ -416,6 +416,35 @@ class CampaignArchivist:
                     )
                 )
 
+                metadata = update_plan.classifications.get(
+                    note_name
+                )
+
+                suggested = resolution.get(
+                    "suggested_classification",
+                    "UNKNOWN"
+                )
+
+                if (
+                    metadata is not None
+                    and isinstance(suggested, str)
+                    and suggested != "UNKNOWN"
+                    and suggested != metadata.classification.name
+                ):
+
+                    if not metadata.review_required:
+
+                        metadata.review_required = True
+
+                        metadata.suggested_classification = (
+                            suggested
+                        )
+
+                        metadata.review_reason = (
+                            "AI classification differs from "
+                            "the extracted classification."
+                        )
+
                 print(
                     f"Resolver Action: "
                     f"{resolution['action']} "

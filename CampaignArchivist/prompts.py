@@ -49,8 +49,32 @@ Respond in JSON only.
   "action": "CREATE|REVIEW|RELATIONSHIP",
   "target": "<entity or note>",
   "confidence": "high|medium|low",
-  "reason": "<short explanation>"
+  "reason": "<short explanation>",
+  "suggested_classification": "NPC|LOCATION|ORGANIZATION|DEITY|ITEM|EVIDENCE_ARTIFACT|SUB_LOCATION|TITLE|CONCEPT|UNKNOWN"
 }}
+
+Classification Rules:
+
+Independently classify the candidate entity
+using its name, facts, and campaign context.
+
+Return the classification using one of the
+permitted classification identifiers.
+
+Do not automatically accept the supplied
+entity type as correct.
+
+Use UNKNOWN when the available evidence
+does not support a specific classification.
+
+A candidate may have a valid CREATE action
+while its current classification is incorrect.
+
+Classification and entity resolution are
+separate decisions.
+
+Do not change CREATE, REVIEW, or RELATIONSHIP
+simply because the classification differs.
 
 Rules:
 
