@@ -24,6 +24,10 @@ from CampaignArchivist.confidence import (
     get_minimum_create_confidence,
 )
 
+from CampaignArchivist.matching import (
+    find_similar_entities,
+)
+
 # ==================================================
 # Entity Resolver
 # ==================================================
@@ -269,6 +273,31 @@ class EntityResolver:
                     "entity": entity,
                     "path": value
                 }
+
+        similar_entities = find_similar_entities(
+            entity,
+            self.vault_index
+        )
+
+        if similar_entities:
+
+            best_match = similar_entities[0]
+
+            return {
+                "action": "REVIEW",
+                "entity": entity,
+                "target": best_match["entity"],
+                "confidence": "medium",
+                "reason": (
+                    "Potential duplicate detected "
+                    "using deterministic name similarity. "
+                    f"Suggested match: "
+                    f"{best_match['entity']}. "
+                    f"Similarity: "
+                    f"{best_match['similarity']:.2f}. "
+                    "Human verification required."
+                )
+            }
 
         candidate_notes = get_candidate_notes(
             entity,
