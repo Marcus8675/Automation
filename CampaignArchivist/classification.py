@@ -32,8 +32,9 @@ def classify_entity(
             confidence=0.95,
             source="classification_registry",
             evidence_sources=[
-                "classification_registry"
-            ]
+                "classification_registry",
+            ],
+            review_required=False
         )
 
     source_type = source_type.lower()
@@ -45,8 +46,9 @@ def classify_entity(
                 source="source_type",
                 evidence_sources=[
                     "source_type"
-                ]
-            )
+                ],
+            review_required=False
+        )
 
     if source_type == "locations":
         return ClassificationMetadata(
@@ -55,7 +57,8 @@ def classify_entity(
                 source="source_type",
                 evidence_sources=[
                     "source_type"
-                ]
+                ],
+            review_required=False
             )
         return EntityClassification.LOCATION
 
@@ -66,8 +69,9 @@ def classify_entity(
                 source="source_type",
                 evidence_sources=[
                     "source_type"
-                ]
-            )
+                ],
+            review_required=False
+        )
 
     if source_type == "deities":
         return ClassificationMetadata(
@@ -76,8 +80,9 @@ def classify_entity(
                 source="source_type",
                 evidence_sources=[
                     "source_type"
-                ]
-            )
+                ],
+            review_required=False
+        )
 
     if source_type == "items":
         return ClassificationMetadata(
@@ -86,8 +91,9 @@ def classify_entity(
                 source="source_type",
                 evidence_sources=[
                     "source_type"
-                ]
-            )
+                ],
+            review_required=False
+        )
 
     return ClassificationMetadata(
             classification=EntityClassification.UNKNOWN,
@@ -95,5 +101,6 @@ def classify_entity(
             source="fallback",
             evidence_sources=[
                 "fallback"
-            ]
+            ],
+            review_required=True
         )

@@ -20,7 +20,8 @@ class RegistryManager:
             ("suggested", "data/suggested_aliases.json"),
             ("classification", "data/classification_registry.json"),
             ("classification_policy", "data/classification_policy.json"),
-            ("confidence_policy", "data/confidence_policy.json")
+            ("confidence_policy", "data/confidence_policy.json"),
+            ("classification_review_registry", "data/classification_review_registry.json"),
         ]:
             full_path = base_path / filename
 

@@ -513,6 +513,53 @@ class ReviewReportWriter:
             lines.append(
                 "_No Timeline Changes_"
             )
+        
+        lines.append("")
+        lines.append("## Classification Review Candidates")
+        lines.append("")
+
+        classification_review_found = False
+
+        for entity, metadata in sorted(
+            update_plan.classifications.items()
+        ):
+
+            if not metadata.review_required:
+                continue
+
+            classification_review_found = True
+
+            lines.append(f"### {entity}")
+            lines.append("")
+            lines.append(
+                f"Classification: "
+                f"{metadata.classification.value}"
+            )
+            lines.append(
+                f"Confidence: "
+                f"{metadata.confidence:.2f}"
+            )
+            lines.append(
+                f"Source: "
+                f"{metadata.source}"
+            )
+            lines.append(
+                f"Evidence Sources: "
+                f"{', '.join(metadata.evidence_sources)}"
+            )
+            lines.append("")
+            lines.append(
+                "Review Reason: "
+                "Low confidence classification "
+                "requires verification."
+            )
+            lines.append("")
+
+        if not classification_review_found:
+            lines.append("_None Identified_")
+            lines.append("")
+
+        
         lines.append("")
         lines.append(
             "## Entities Requiring Review"

@@ -42,3 +42,5 @@ class ClassificationMetadata:
     source: str
 
     evidence_sources: list[str]
+
+    review_required: bool
